@@ -1,0 +1,43 @@
+# One command: `docker compose up --build`
+#   Web app:      http://localhost:8080
+#   Sales inbox:  http://localhost:8025  (Mailpit - catches every email locally)
+# Values below are local-only defaults; override any of them via a .env file.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CORS_ORIGINS: http://localhost:8080
+      TRUST_PROXY_HOPS: 1
+      PRODUCT_SOURCE: ${PRODUCT_SOURCE:-fakestore}
+      PRODUCT_CACHE_TTL_SECONDS: ${PRODUCT_CACHE_TTL_SECONDS:-300}
+      EMAIL_TRANSPORT: smtp
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SALES_INBOX: ${SALES_INBOX:-sales@example.com}
+      EMAIL_FROM: ${EMAIL_FROM:-Product Catalogue <no-reply@example.com>}
+    depends_on:
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"
+    restart: unless-stopped

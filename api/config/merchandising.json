@@ -1,0 +1,10 @@
+{
+  "$comment": "Editorial choices made by the business, not derived from data. 'home' is the 5 products chosen as top rated for the home page. 'categories' optionally pins top-rated products per category slug; any category not listed falls back to the highest customer-rated products.",
+  "topRated": {
+    "home": ["3", "11", "5", "18", "12"],
+    "categories": {
+      "electronics": ["11", "12", "9"]
+    },
+    "categoryCount": 3
+  }
+}
