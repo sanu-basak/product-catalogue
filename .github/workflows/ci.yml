@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    name: Typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker-smoke:
+    name: Docker Compose smoke test
+    runs-on: ubuntu-latest
+    env:
+      # Deterministic data in CI; the default for reviewers is the live Fake Store API.
+      PRODUCT_SOURCE: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack exactly as the README says
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Web serves the app and proxies the API
+        run: |
+          curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          curl -fsS http://localhost:8080/products/3 | grep -q '<div id="root">'   # SPA fallback
+          test "$(curl -fsS http://localhost:8080/api/home | jq '.topRated | length')" = 5
+          curl -fsS 'http://localhost:8080/api/search?q=jacket' | jq -e '.results | length > 0'
+          curl -fsS http://localhost:8080/api/categories/electronics | jq -e '.topRated | length == 3'
+      - name: An enquiry lands in the sales inbox
+        run: |
+          curl -fsS -X POST http://localhost:8080/api/enquiries \
+            -H 'Content-Type: application/json' \
+            -d '{"productId":"3","name":"CI Bot","email":"ci@example.com","message":"Smoke test"}'
+          sleep 2
+          curl -fsS http://localhost:8025/api/v1/messages | tee /tmp/inbox.json | jq -e '.total == 1'
+          jq -e '.messages[0].To[0].Address == "sales@example.com"' /tmp/inbox.json
+          jq -e '.messages[0].Subject | contains("Mens Cotton Jacket")' /tmp/inbox.json
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Tear down
+        if: always()
+        run: docker compose down
