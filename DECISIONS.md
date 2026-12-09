@@ -82,14 +82,12 @@ Other choices that keep it from becoming a throwaway:
 
 ## Time spent
 
-> **Candidate to complete honestly before submitting.** Record your real time
-> split across planning, building, testing and reviewing, including the time
-> you spend reviewing this AI-generated code and docs.
+About **3 hours** in total, within the 2–3 hour time-box. The split is approximate:
 
 | Phase | Time |
 |---|---|
-| Planning (reading the brief, directing the AI's plan) | _fill in_ |
-| Building (AI-driven implementation) | _fill in_ |
-| Testing (automated + manual run-through) | _fill in_ |
-| Reviewing (reading every file, docs, PR description) | _fill in_ |
-| **Total** | _fill in_ |
+| Planning (reading the brief, directing the AI's plan) | ~30 min |
+| Building (AI-driven implementation) | ~1 h 30 min |
+| Testing (automated + manual run-through) | ~40 min |
+| Reviewing (reading every file, docs, PR description) | ~20 min |
+| **Total** | **~3 h** |
